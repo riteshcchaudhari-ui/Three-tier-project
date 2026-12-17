@@ -1,0 +1,106 @@
+services:
+
+  # ------------------- MongoDB -------------------
+
+  mongodb:
+    image: mongo:6.0
+    container_name: mongodb
+    restart: unless-stopped
+
+    volumes:
+      - mongo-data:/data/db
+
+    ports:
+      - "27017:27017"
+
+    networks:
+      - todo-network
+
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "db.adminCommand('ping').ok"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+
+  # ------------------- Backend -------------------
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    container_name: backend
+    restart: unless-stopped
+
+    environment:
+      PORT: "8080"
+      MONGO_CONN_STR: mongodb://mongodb:27017/tasksdb
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+    networks:
+      - todo-network
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('http').get('http://127.0.0.1:8080/ready',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+
+  # ------------------- Frontend -------------------
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+
+    container_name: frontend
+    restart: unless-stopped
+
+    environment:
+      # Dev server must bind to all interfaces inside the container
+      HOST: "0.0.0.0"
+      PORT: "3000"
+      # Browser calls backend directly (no Nginx proxy in this setup)
+      REACT_APP_BACKEND_URL: "http://localhost:8080/api/tasks"
+
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      - todo-network
+
+
+# ------------------- Volumes -------------------
+
+volumes:
+  mongo-data:
+
+
+# ------------------- Network -------------------
+
+networks:
+  todo-network:
+    driver: bridge
