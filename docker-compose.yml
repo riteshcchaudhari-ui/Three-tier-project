@@ -40,11 +40,11 @@ services:
     restart: unless-stopped
 
     environment:
-      PORT: "8080"
-      MONGO_CONN_STR: mongodb://mongodb:27017/tasksdb
+      PORT: "3500"
+      MONGO_CONN_STR: mongodb://mongodb:27017/todo
 
     ports:
-      - "8080:8080"
+      - "3500:3500"
 
     depends_on:
       mongodb:
@@ -58,7 +58,7 @@ services:
         - CMD
         - node
         - -e
-        - "require('http').get('http://127.0.0.1:8080/ready',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+        - "require('http').get('http://127.0.0.1:3500/ready',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
       interval: 15s
       timeout: 5s
       retries: 5
@@ -71,19 +71,18 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-
+      args:
+        REACT_APP_BACKEND_URL: "http://localhost:3500/api/tasks"
     container_name: frontend
     restart: unless-stopped
 
     environment:
       # Dev server must bind to all interfaces inside the container
       HOST: "0.0.0.0"
-      PORT: "3000"
-      # Browser calls backend directly (no Nginx proxy in this setup)
-      REACT_APP_BACKEND_URL: "http://localhost:8080/api/tasks"
+      PORT: "80"
 
     ports:
-      - "3000:3000"
+      - "3000:80"
 
     depends_on:
       backend:
