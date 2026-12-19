@@ -1,26 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: frontend-deployment
+  name: todo-app-frontend:v3-deployment
   namespace: todo-app-ns
   labels:
-    app: frontend
+    app: todo-app-frontend:v3
 spec:
   selector:
     matchLabels:
-      app: frontend
+      app: todo-app-frontend:v3
   replicas: 1
   template:
     metadata:
       labels:
-        app: frontend
+        app: todo-app-frontend:v3
     spec:
       # initContainers:
       # Init containers are exactly like regular containers, except:
       # - Init containers always run to completion.
       # - Each init container must complete successfully before the next one starts.
       containers:
-        - name: frontend
-          image: samgurjar/frontend:latest
+        - name: todo-app-frontend:v3
+          image: samgurjar/todo-app-frontend:v3:latest
           ports:
             - containerPort: 3000

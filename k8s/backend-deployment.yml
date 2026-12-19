@@ -1,23 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: backend-deployment
+  name: todo-app-backend:v3-deployment
   namespace: todo-app-ns
   labels:
-    app: backend
+    app: todo-app-backend:v3
 spec:
   selector:
     matchLabels:
-      app: backend
+      app: todo-app-backend:v3
   replicas: 1
   template:
     metadata:
       labels:
-        app: backend
+        app: todo-app-backend:v3
     spec:
       containers:
-      - name: backend
-        image: samgurjar/backend:latest
+      - name: todo-app-backend:v3
+        image: samgurjar/todo-app-backend:v3:latest
         ports:
         - containerPort: 3500
         env:
