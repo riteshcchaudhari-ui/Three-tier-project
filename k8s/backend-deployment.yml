@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: todo-app-backend:v3
-        image: samgurjar/todo-app-backend:v3:latest
+        image: samgurjar/todo-backend-app:v3:latest
         ports:
         - containerPort: 3500
         env:
