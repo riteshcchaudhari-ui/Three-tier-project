@@ -21,6 +21,6 @@ spec:
       # - Each init container must complete successfully before the next one starts.
       containers:
         - name: frontend
-          :v3
+          image: samgurjar/todo-frontend-app:latest
           ports:
             - containerPort: 3000
