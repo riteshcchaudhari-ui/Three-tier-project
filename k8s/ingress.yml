@@ -11,7 +11,6 @@ metadata:
 spec:
   ingressClassName: alb
   rules:
-    - host: localhost
       http:
         paths:
           - path: /api
