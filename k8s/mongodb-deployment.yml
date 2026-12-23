@@ -1,10 +1,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name:  mongodb-deployment
+  name: mongodb-deployment
   namespace: todo-app-ns
   labels:
-    app:  mongodb
+    app: mongodb
 spec:
   selector:
     matchLabels:
@@ -13,21 +13,35 @@ spec:
   template:
     metadata:
       labels:
-        app:  mongodb
+        app: mongodb
     spec:
-      # initContainers:
-        # Init containers are exactly like regular containers, except:
-          # - Init containers always run to completion.
-          # - Each init container must complete successfully before the next one starts.
       containers:
-      - name:  mongodb
-        image:  mongo:6.0
-        ports:
-        - containerPort:  27017
-          name:  mongodb
-        volumeMounts:
-        - name: mongodb-data
-          mountPath: /data/db
+        - name: mongodb
+          image: mongo:6.0
+          command:
+            - "numactl"
+            - "--interleave=all"
+            - "mongod"
+            - "--wiredTigerCacheSizeGB"
+            - "0.25"
+            - "--bind_ip"
+            - "0.0.0.0"
+          ports:
+            - containerPort: 27017
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-sec
+                  key: username
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-sec
+                  key: password
+          volumeMounts:
+            - name: mongodb-data
+              mountPath: /data/db
       volumes:
         - name: mongodb-data
           persistentVolumeClaim:
